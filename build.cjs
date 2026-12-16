@@ -1,7 +1,7 @@
 const fs=require('node:fs')
 const read=file=>fs.readFileSync(file,'utf8')
 const base64=file=>fs.readFileSync('assets/'+file).toString('base64')
-const parts=['core','motion','rig','environments','blender3','acting','controls']
+const parts=['core','motion','rig','environments','blender3','acting','controls','desktop']
 const js=parts.map(file=>read('src/'+file+'.js')).join('\n')+'\ninitialized=true;'
 const app=js.replace(/\bMESHES\b/,()=>read('assets/sculpt.json'))
 .replace(/\bSONGS\b/,()=>read('assets/tracks.json'))

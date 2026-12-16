@@ -239,3 +239,27 @@ body.peak #home main{top:calc(17% + 12vw)}
 #home.inspecting header a,#home.inspecting #sound{pointer-events:auto}
 #home #player{z-index:10}
 @media(max-width:610px){#home.inspecting #sound{top:76px;right:6%}#home.inspecting header nav{right:10%}}
+
+#computer{position:absolute;inset:0;z-index:9;background:linear-gradient(110deg,#0a253da6,transparent 90%),var(--wall) center 54%/cover;color:white;font:14px Man,Arial;animation:boot .48s ease-out}
+@keyframes boot{from{opacity:0;transform:scale(.89)}}
+@media(prefers-reduced-motion:reduce){#computer{animation:none}}
+.osBar,.osTray,.osTitle{display:flex;align-items:center;gap:10px}
+.osBar,.osTray{background:#121c28d9;backdrop-filter:blur(18px);padding:4px 12px}
+.osBar time{margin-left:auto;font-size:12px}
+.osTray{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);border:1px solid #ffffff47;border-radius:20px;padding:7px;white-space:nowrap}
+.osTray button[data-running]{background:#ffffff20;border-radius:13px}
+.osSpace{position:absolute;inset:54px 10px 84px}
+.osWindow{position:absolute;width:min(458px,100%);height:min(500px,100%);overflow:hidden;border-radius:18px;background:#fffaf1;color:#17212a;box-shadow:0 20px 60px #07122766}
+.osTitle{height:46px;padding:0 12px 0 22px;border-bottom:1px solid #87858045;cursor:grab;touch-action:none}
+.osTitle strong{margin-right:auto}
+.osTitle button{font-size:20px}
+.osBody{height:calc(100% - 46px);overflow:auto;overscroll-behavior:contain;line-height:1.5;user-select:text;padding:20px}
+.osBody a{display:grid;border-bottom:1px solid #87858045;padding:11px 8px;text-decoration:none;color:inherit;font-size:13px}
+.osBody a:hover,.osBody a:focus-visible{background:#ffe4c7;border-radius:10px}
+.osBody strong{font-size:21px;letter-spacing:-.04em}
+.osBody small{color:#9a431f;font:11px monospace}
+.osWindow[data-name=Terminal]{background:#0e1822;color:#e4ffcb;height:min(310px,100%)}
+.osBody pre,.osBody label,.osBody input{font:14px/1.7 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.osBody input{width:50%;color:white;background:none;border:0;outline:none;font-size:16px}
+@media(max-width:520px){.osTray,.osBar{font-size:12px;gap:0;padding:5px}.osBar time{font-size:10px}.osTray button{padding:10px 7px}}
+.osSpace{isolation:isolate}

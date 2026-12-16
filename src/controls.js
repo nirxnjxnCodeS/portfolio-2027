@@ -99,8 +99,8 @@ function brief(id){narrate([help3[id]||'Drag the scene to look around.']);deadli
 function moveTo(id,x,y,z,scale,turn=0,tilt=-.18){
  focusName=id;zoom=scale;angle=turn+.17;pitch=tilt;target3.set(x,y-.86,z);inspectMode(true)
 }
-function inspectMode(on){activeScreen=on&&focusName==='Screen';dock.hidden=!on;home.classList.toggle('inspecting',on);screenLinks.hidden=!activeScreen;deskTour.hidden=activeScreen||!on;spot.textContent=focusName}
-function openMonitor(){moveTo('Screen',.11,1.34,-.81,Math.min(home.clientWidth/(mobile()?1:1),home.clientHeight*1.65)/(Math.min(home.clientWidth/(mobile()?8.4:11.6),home.clientHeight/8.25)*3.34),.17,-.215);brief('Screen')}
+function inspectMode(on){document.getElementById("computer").hidden=true;activeScreen=on&&focusName==='Screen';dock.hidden=!on;home.classList.toggle('inspecting',on);screenLinks.hidden=!activeScreen;deskTour.hidden=activeScreen||!on;spot.textContent=focusName}
+function openMonitor(){moveTo('Screen',.11,1.34,-.81,Math.min(home.clientWidth/(mobile()?1:1),home.clientHeight*1.65)/(Math.min(home.clientWidth/(mobile()?8.4:11.6),home.clientHeight/8.25)*3.34),.17,-.215);brief('Screen');launchPC.click()}
 function inspect(id,obj,e){goLink.hidden=true;
  tick(390)
  if(id==='Headphones'||id==='Speakers'||id==='Portrait monitor'){panels('player');narrate(['This is his coding soundtrack. Search by artist or shuffle a preview.']);return}

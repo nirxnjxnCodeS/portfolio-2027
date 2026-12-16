@@ -66,7 +66,7 @@ home.addEventListener('pointermove',point)
 grab.onpointerdown=e=>{point(e);drag=true;grab.setPointerCapture(e.pointerId);hint.style.opacity=0;tick()}
 grab.onlostpointercapture=()=>{drag=false;tick(690);vx+=.13;vy+=.12}
 grab.onclick=e=>{narrate(tours[mode]);if(!e.detail){vy=.28;vx=.19;tick()}}
-onkeydown=e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||scrollY>home.offsetHeight*.5)return;if(activeScreen&&e.key.startsWith("Arrow")){drift(e.key==="ArrowRight"?1:-1);return}if(e.key==='ArrowRight')go((mode+1)%3);if(e.key==='ArrowLeft')go((mode+2)%3)}
+onkeydown=e=>{if(!document.getElementById("computer").hidden)return;if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||scrollY>home.offsetHeight*.5)return;if(activeScreen&&e.key.startsWith("Arrow")){drift(e.key==="ArrowRight"?1:-1);return}if(e.key==='ArrowRight')go((mode+1)%3);if(e.key==='ArrowLeft')go((mode+2)%3)}
 let p=bot.position
 function frame(ms){
  requestAnimationFrame(frame);if(scrollY>home.offsetHeight||document.hidden)return
