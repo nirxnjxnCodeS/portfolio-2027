@@ -80,3 +80,76 @@ for(let j=0;j<3;j++){
 }
 const poster=paint(256,256,q=>{q.fillStyle='#fff3de';q.fillRect(0,0,256,256);q.fillStyle='#e85426';q.beginPath();q.arc(146,104,67,0,7);q.fill();q.fillStyle='#172c36';q.beginPath();q.moveTo(0,175);q.lineTo(91,76);q.lineTo(141,139);q.lineTo(192,98);q.lineTo(256,175);q.fill();q.font='bold 24px monospace';q.fillText('ONE STEP.',31,221)})
 label(card(loft,poster,.61,.61,.012,3.15,-1.405),'Print')
+
+// A warm bounce under the chin, and cool light from the monitors.
+const fillLight=new T.DirectionalLight(0xffdac1,1)
+fillLight.position.set(-2,.35,4);world.add(fillLight)
+const screenGlow=new T.PointLight(0x91cfff,1.9,3.5)
+screenGlow.position.set(.1,1.33,-.21);loft.add(screenGlow)
+const grain=paint(1024,256,q=>{
+ q.fillStyle='#fff2df';q.fillRect(0,0,1024,256)
+ for(let i=0;i<600;i++){
+  const y=random3()*256
+  q.strokeStyle='rgba(88,37,20,'+random3()*.17+')'
+  q.beginPath();q.moveTo(0,y);q.bezierCurveTo(330,y+8,510,y-12,1024,y+random3()*9);q.stroke()
+ }
+})
+desk.children[0].material.map=grain
+desk.children[0].material.roughness=.39
+const deskMat=box(desk,0x292432,.22,.091,.14,2.51,.014,.94)
+for(let k of [-1,1]){
+ const armrest=box(chair,0x6c3825,k*.6,.413,.042,.134,.12,.731)
+ box(chair,steel,k*.6,.202,.067,.078,.407,.084)
+ line3(chair,0xc28049,[[k*.57,.36,-.49],[k*.49,1.28,-.49],[k*.29,1.49,-.49],[0,1.569,-.49]],.013)
+}
+const vine=label(group(loft,-.23,4.04,-1.12),'Pothos')
+profile(vine,0xc47649,[[0,.173],[.36,.248],[.38,.261],[.41,.251],[.41,0]])
+for(let i=0;i<4;i++){
+ let path=[]
+ for(let j=0;j<11;j++){
+  const x=(i-1.5)*.27+.126*Math.sin(j*.78+i),y=.46-j*(.1+.03*i),z=.18+.18*Math.sin(j*.31)
+  path.push([x,y,z])
+  const leaf=m(vine,[0x485622,0x849338,0x9b9832][j%3],x+.065*(j%2?1:-1),y,z,.091,.17,.028)
+  leaf.rotation.set(-.34,i*.31,(j%2?1:-1)*.69)
+ }
+ line3(vine,0x5b5624,path,.013)
+}
+const steam=group(mug,0,.32,0)
+for(let j=0;j<3;j++){
+ const puff=card(steam,haze,.28,.44,0,0,0)
+ puff.material.depthWrite=false
+}
+const keyboardLight=glow(box(keys3,orange,0,.01,.256,1.39,.009,.008))
+const dawnLight=new T.DirectionalLight(0xff9552,2.6)
+dawnLight.position.set(-4,1.3,-1);ridge.add(dawnLight)
+for(const f of mist){world.add(f);f.material.opacity=.56}
+const windGrass=new T.InstancedMesh(new T.ConeGeometry(.014,.36,4),new T.MeshStandardMaterial({color:0xd59950}),310)
+const bladePose=new T.Object3D()
+for(let j=0;j<310;j++){
+ const x=(random3()-.5)*5
+ bladePose.position.set(x,-.85-.17*Math.abs(x)+random3()*.16,-.84+random3()*.68)
+ bladePose.rotation.z=-.46+random3()*.58
+ bladePose.scale.y=.5+random3()
+ bladePose.updateMatrix();windGrass.setMatrixAt(j,bladePose.matrix)
+}
+ridge.add(windGrass)
+const dayShade=card(day,sh,1.71,.36,0,-.071,-.34)
+dayShade.material.opacity=.5
+function ambience(t){
+ fillLight.intensity=mode===1?.29:evening?.52:1.15
+ fillLight.color.set(mode===2&&evening?0x8ea8ff:0xffded2)
+ for(const f of mist)f.visible=mode===2
+ if(mode===1){
+  vine.rotation.z=.026*Math.sin(t*1.2)
+  keyboardLight.material.emissiveIntensity=.6+.42*Math.sin(t*2.3)
+  steam.children.forEach((o,i)=>{
+   const phase=(t*.58+i/3)%1
+   o.position.set(.042*Math.sin(phase*7+i),phase*.55,0)
+   o.material.opacity=.91*Math.sin(phase*PI)
+  })
+ }
+ if(mode===2){
+  windGrass.rotation.z=.018*Math.sin(2.1*t)+.009*Math.sin(4.3*t)
+  turf.rotation.z=.021*Math.sin(2.1*t)
+ }
+}

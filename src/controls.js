@@ -30,16 +30,16 @@ function change(){sipAt=-99;collisionAt=-99;
  outerwear.forEach(o=>{o.visible=mode!==0;if(o.geometry.type==='LatheGeometry')o.material.color.set(fabric)})
  limbs.forEach(o=>o.upperArm.visible=!mode)
  limbs.forEach(o=>o.sleeve.material.color.set(mode?fabric:hide))
- actor.position.set(mode===1?-.33:0,mode===1?-.15:0,mode===1?1.11:0);actor.rotation.y=[.28,2.79,-.49][mode];actor.scale.setScalar(mode===1?1.07:1)
+ actor.position.set(mode===1?-.33:0,mode===1?-.15:0,mode===1?1.11:0);actor.rotation.y=[.21,2.79,-.47][mode];actor.scale.setScalar(mode===1?1.12:1)
  sun3.intensity=[2.4,1.14,2.08][mode];edge3.intensity=mode?4:2;hello=stamp+1.85
  hello=mode===1?0:stamp+1.6;home.classList.remove("dusk");evening=false;lastScene=-1
 }
 function render3(t,d){
- stamp=t;pose(t);animateDetails(t,d);follow(t,p);actor.visible=chair.visible=!(mode===1&&lens>1.34);;let phone=mobile()||innerWidth<=610
+ stamp=t;ambience(t);pose(t);animateDetails(t,d);follow(t,p);actor.visible=chair.visible=!(mode===1&&focusName&&lens>1.34);;let phone=mobile()||innerWidth<=610
  angleNow+=(angle-angleNow)*.115*d;pitchNow+=(pitch-pitchNow)*.1*d;lens+=(zoom-lens)*.12*d;focus3.lerp(target3,.111*d)
  packStraps.forEach(o=>o.visible=mode===2);lightHalo.visible=warm.visible;skylight.position.x=sunset.position.x;skylight.position.y=sunset.position.y;let close=lens>1.18||!!focusName;home.classList.toggle('closeup',close);document.body.classList.toggle('zoomed',close)
- let w=home.clientWidth,h=home.clientHeight,unit=mode===0?Math.min(w*.17,h*.162):mode===1?Math.min(w/(phone?8.4:11.6),h/8.25):Math.min(w/(phone?5.9:9.9),h/6.3)
- let x=close?0:mode===0?-.054:phone?0:mode===1?.128:.18,y=close?0:mode===0?(phone?.54:w/h>1.3?.49:.52):mode===1?(phone?.607:.515):phone?.63:.57
+ let w=home.clientWidth,h=home.clientHeight,unit=mode===0?Math.min(w*.174,h*.172):mode===1?Math.min(w/(phone?8.4:11.6),h/8.25):Math.min(w/(phone?5.9:8.9),h/5.85)
+ let x=close?0:mode===0?-.054:phone?(mode===2?.09:0):mode===1?.128:.18,y=close?0:mode===0?(phone?.54:w/h>1.3?.49:.52):mode===1?(phone?.607:.515):phone?.63:.57
  if(close)y=.5
  let hw=w/unit/2,hh=h/unit/2
  Object.assign(cam,{left:-hw*(1+2*x)/lens,right:hw*(1-2*x)/lens,top:hh*2*y/lens,bottom:-hh*2*(1-y)/lens})
@@ -103,10 +103,18 @@ function moveTo(id,x,y,z,scale,turn=0,tilt=-.18){
  focusName=id;zoom=scale;angle=turn+.17;pitch=tilt;target3.set(x,y-.86,z);inspectMode(true)
 }
 function inspectMode(on){document.getElementById("computer").hidden=true;activeScreen=on&&focusName==='Screen';dock.hidden=!on;home.classList.toggle('inspecting',on);screenLinks.hidden=!activeScreen;deskTour.hidden=activeScreen||!on;spot.textContent=focusName}
-function openMonitor(){moveTo('Screen',.11,1.34,-.81,Math.min(home.clientWidth/(mobile()?1:1),home.clientHeight*1.65)/(Math.min(home.clientWidth/(mobile()?8.4:11.6),home.clientHeight/8.25)*3.34),.17,-.215);brief('Screen');launchPC.click()}
+function openMonitor(){moveTo('Screen',.11,1.34,-.81,Math.min(home.clientWidth/(mobile()?1:1),home.clientHeight*1.65)/(Math.min(home.clientWidth/(mobile()?8.4:11.6),home.clientHeight/8.25)*3.34),.17,-.215);brief('Screen')
+ const start=performance.now()
+ function boot(now){
+  if(!activeScreen||!document.getElementById('computer').hidden)return
+  if(!reduced&&now-start<540)requestAnimationFrame(boot)
+  else launchPC.click()
+ }
+ requestAnimationFrame(boot)}
 function inspect(id,obj,e){goLink.hidden=true;
  tick(390)
  if(id==='Headphones'||id==='Speakers'||id==='Portrait monitor'){panels('player');narrate(['This is his coding soundtrack. Search by artist or shuffle a preview.']);return}
+ if(id==='Pothos'){vine.rotation.z=.15;narrate(['His desk plant. Look below the leaves for a tiny mountain print.']);return}
  if(id==='Print'){go(2);return}if(id==='Books'){goLink.textContent='Read about me ↓';goLink.href='#about';goLink.hidden=false}if(id==='Niranjan'){hello=stamp+2.65;vy=.21}
  if(id==='Desk lamp'||id==='Window'){warm.visible=!warm.visible;bulb.material.emissiveIntensity=warm.visible?1:0;sun3.intensity=warm.visible?1.14:.28}
  if(id==='RTX 5060'){spin=spin===1?5:1;moveTo(id,2.81,.98,-.18,2.45,-.21)}

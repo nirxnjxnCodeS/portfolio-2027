@@ -1,7 +1,7 @@
 window.onerror=(err,url,l)=>{tip.textContent||=String(err)+' at '+l}
 let initialized=false,mode=0,W,H,u,px=0,py=0,drag=false,vx=0,vy=0,last=0,busy=false,quiet=true,ctx
 const buttons=[...document.querySelectorAll('#scenes button')], bot=group(s),arms=[],eyes=[],mobile=()=>W/H<.8
-home.append(el);c.position.z=16;r.setPixelRatio(Math.min(devicePixelRatio,2))
+home.append(el);c.position.z=16;r.setPixelRatio(Math.min(devicePixelRatio,innerWidth<680?1.5:2))
 const enamel=0xfff4dc,iron=0x493d34
 m(bot,enamel,0,0,0,.56,.438,.43).material.roughness=.24
 m(bot,iron,0,.005,.187,.497,.378,.272)
@@ -45,7 +45,7 @@ function set(n){art.style.background="";
  nameplate.innerHTML=['Niranjan','After <span>hours</span>','The <span>summit</span>'][n]+(n?'':'<i>.</i>')
  copy.textContent=['I build AI products and backend systems.','Coffee, two monitors and whatever I’m building after work.','One step at a time. That’s how I build things, too.'][n]
  jump.href=n===1?'#work':'#contact';jump.textContent=n===1?'See my projects ↘':'Get in touch ↘'
- dust.visible=!!n;key.intensity=n===1?1.25:2.3;rim.intensity=n===1?5:3;resize();if(initialized)change()
+ dust.visible=n===2;key.intensity=n===1?1.25:2.3;rim.intensity=n===1?5:3;resize();if(initialized)change()
 }
 function go(n){
  if(busy||mode===n)return
@@ -69,7 +69,8 @@ grab.onclick=e=>{narrate(tours[mode]);if(!e.detail){vy=.28;vx=.19;tick()}}
 onkeydown=e=>{if(!document.getElementById("computer").hidden)return;if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||scrollY>home.offsetHeight*.5)return;if(activeScreen&&e.key.startsWith("Arrow")){drift(e.key==="ArrowRight"?1:-1);return}if(e.key==='ArrowRight')go((mode+1)%3);if(e.key==='ArrowLeft')go((mode+2)%3)}
 let p=bot.position
 function frame(ms){
- requestAnimationFrame(frame);if(scrollY>home.offsetHeight||document.hidden)return
+ requestAnimationFrame(frame);if(scrollY>home.offsetHeight||document.hidden||!document.getElementById("computer").hidden)return
+ if((reduced||mobile())&&ms-last<31)return
  let d=Math.min(1.6,(ms-last)/16.67),t=reduced?0:ms/1000;last=ms
  let narrow=mobile(),ax=W*(narrow?(mode?-.28:-.28):mode===1?-.38:.48),x=W*(narrow?(mode?-.77:.56):[.35,-.24,.11][mode]),y=H*(narrow?(mode?.22:.38):[.46,.55,.48][mode])
  

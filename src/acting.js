@@ -30,7 +30,8 @@ function animateDetails(t,d){
  const dx=p.x/W-gaze.x,dy=p.y/H-gaze.y
  if(drag&&t>nextHit&&Math.hypot(dx*W,dy*H)<1.05){nextHit=t+2.2;collisionAt=t;narrate(['Easy! Those glasses are new.']);tick(175)}
  const watching=mode===1?0:clamp((drag?1:.32+.33*Math.sin(t*.72))*(1-sleepy),0,1)
- face.rotation.y+=watching*clamp(dx*1.5,-.59,.59)
+ face.rotation.y+=watching*clamp(dx*1.5,-.37,.37)
+ if(!drag)face.rotation.y=clamp(face.rotation.y,mode===2?.12:-.41,mode===2?.72:.29)
  face.rotation.x=-watching*clamp(dy*1.1,-.22,.31)-.24*react-.12*sip+.31*sleepy
  face.rotation.z+=.21*react
  const grin=range*.65+react*.35+.28*watching

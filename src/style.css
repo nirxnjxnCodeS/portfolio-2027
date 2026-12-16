@@ -263,3 +263,10 @@ body.peak #home main{top:calc(17% + 12vw)}
 .osBody input{width:50%;color:white;background:none;border:0;outline:none;font-size:16px}
 @media(max-width:520px){.osTray,.osBar{font-size:12px;gap:0;padding:5px}.osBar time{font-size:10px}.osTray button{padding:10px 7px}}
 .osSpace{isolation:isolate}
+
+body.day #home{background:radial-gradient(ellipse at 47% 22%,#fff7e6 2%,#ffe4c9 58%,#f3c69f)}
+body.day #nameplate{color:#211610;text-shadow:0 9px 24px #8e471817}
+body.day #home:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.87' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.48' d='M0 0h160v160H0z'/%3E%3C/svg%3E");background-size:160px}
+body.night #home{background:radial-gradient(ellipse at 66% 52%,#b36030,#442522 43%,#171114 78%)}
+body.night #nameplate{font-family:Georgia,serif;font-weight:normal;letter-spacing:-.07em}
+body.peak #nameplate{font-family:Georgia,serif;font-weight:bold;letter-spacing:-.055em}

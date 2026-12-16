@@ -47,15 +47,15 @@ for tier,count in enumerate([23,18,13,7]):
   a=2*pi*(i+.38*tier)/count+random.uniform(-.07,.07)
   u,v=sin(a),cos(a)
   front=max(v,0)**3
-  y=.075+.298*front-.19*max(-v,0)+.182*tier+.057*sin(a*4+1.5*tier)+random.uniform(-.035,.035)
-  r=[.54,.524,.409,.226][tier]
+  y=[.082,.326,.518,.614][tier]+[.25,.106,.02,0][tier]*front-[.164,.053,0,0][tier]*max(-v,0)+.035*sin(a*4+1.5*tier)+random.uniform(-.023,.023)
+  r=[.524,.529,.423,.233][tier]
   if tier==0 and v>.75:y+=.049*sin(a*5)-.036
   width=random.uniform(.088,.136);turn=random.choice([-1,1])
   def curl(t,offset=0):
    bend=turn*t*1.92*pi+.29*i
    radial=r-.155*(1-t)**3+.061*sin(t*pi)+offset
    side=width*cos(bend)+.082*(t-.5)
-   return (radial*u+side*v,y+.095*sin(bend)*turn+.128*(1-t)-.04*t,radial*v-side*u-.039)
+   return (radial*u+side*v,y+.082*sin(bend)*turn+.104*(1-t)-.04*t,radial*v-side*u-.039)
   pts=[j/10 for j in range(11)]
   tube('Locks'+str(i%3),[curl(t) for t in pts],[.62,.92,1,1.04,1,.94,.87,.76,.54,.32,.04],random.uniform(.066,.092),3)
   if i%2==0:tube('Silk',[curl(t,.074*(1-t*t)) for t in pts],[.1,.4,.9,1,.9,.7,.6,.4,.2,.1,.01],.005,3)
