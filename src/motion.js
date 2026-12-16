@@ -82,8 +82,26 @@ function frame(ms){
  eyes.forEach(o=>o.scale.y=drag?.27:Math.min(1,.04+Math.abs(Math.sin(t*.94))*17))
  arms.forEach((o,i)=>o.rotation.z=(i<2?-1:1)*(.77+.32*Math.sin(t*3+i)+(drag?.7:0)))
  fly(t);let attach=bot.localToWorld(new T.Vector3(0,.56,0))
- if(cable){s.remove(cable);cable.geometry.dispose()}
- cable=new T.Mesh(new T.TubeGeometry(new T.CubicBezierCurve3(new T.Vector3(ax,H+.2,0),new T.Vector3(ax,H-.56,0),new T.Vector3(attach.x-vx*2,attach.y+.6,0),attach),24,.034,9),lineMat);cable.visible=mode!==2&&!(narrow&&mode);s.add(cable)
+ if(!cable){
+  cable=new T.Mesh(new T.TubeGeometry(new T.LineCurve3(new T.Vector3(),new T.Vector3(1,0,0)),24,.034,9),lineMat)
+  s.add(cable)
+ }
+ const wire=new T.CubicBezierCurve3(new T.Vector3(ax,H+.2,0),new T.Vector3(ax,H-.56,0),new T.Vector3(attach.x-vx*2,attach.y+.6,0),attach)
+ cable.visible=mode!==2&&!(narrow&&mode)
+ if(cable.visible){
+  const {position,normal}=cable.geometry.attributes
+  const centre=new T.Vector3(),direction=new T.Vector3()
+  for(let j=0;j<=24;j++){
+   wire.getPoint(j/24,centre);wire.getTangent(j/24,direction)
+   for(let k=0;k<=9;k++){
+    const a=2*Math.PI*k/9,n=j*10+k
+    const x=-direction.y*Math.cos(a),y=direction.x*Math.cos(a),z=Math.sin(a)
+    position.setXYZ(n,centre.x+x*.034,centre.y+y*.034,centre.z+z*.034)
+    normal.setXYZ(n,x,y,z)
+   }
+  }
+  position.needsUpdate=normal.needsUpdate=true;cable.frustumCulled=false
+ }
  let size=u*1.55*bot.scale.x;Object.assign(grab.style,{width:size+'px',height:size+'px',transform:'translate('+((W+p.x)*u-size/2)+'px,'+((H-p.y)*u-size/2)+'px)'})
  for(let i=0;i<210&&mode;i++){let j=i*3;pos.setXYZ(i,W*(2*((pts[j]+t*.013*pts[j+2])%1)-1),H*(2*((pts[j+1]+t*.029)%1)-1),pts[j+2])}
  pos.needsUpdate=true;render3(t,d);r.render(s,c)

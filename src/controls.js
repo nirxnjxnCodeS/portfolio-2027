@@ -1,9 +1,19 @@
 const songs=SONGS,audio=new Audio
 let idx=0
+const elapsed=n=>Number.isFinite(n)?Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'):'–:––'
+function timecode(){
+ const pct=audio.duration?100*audio.currentTime/audio.duration:0
+ seek3.value=pct;seek3.style.setProperty('--played',pct+'%')
+ position3.textContent=elapsed(audio.currentTime);length3.textContent=elapsed(audio.duration)
+}
+audio.onloadedmetadata=timecode
+
 function track(n,autoplay=true){
  idx=(n+songs.length)%songs.length
  let [title,a,url]=songs[idx];trackName.textContent=title;artist.textContent=a;now3.textContent=title
- status3.textContent=String(idx+1).padStart(2,'0')+' / '+songs.length;audio.src=url;seek3.value=0
+ status3.textContent=String(idx+1).padStart(2,'0')+' / '+songs.length;audio.src=url;timecode()
+ player.style.setProperty('--tape',['#fa6e35','#91cebb','#eec35f','#e6998b'][idx%4])
+ if(!library.hidden)fill()
  if(autoplay)listen()
 }
 function listen(){audio.play().catch(e=>{if(e.name!=='AbortError')status3.textContent='Preview unavailable. Try the next track.'})}
@@ -11,12 +21,16 @@ audio.preload='none';track(0,false)
 audio.onplay=()=>{play.textContent=quick3.textContent='Ⅱ';player.classList.add('playing')}
 audio.onpause=()=>{play.textContent=quick3.textContent='▶';player.classList.remove('playing')}
 play.onclick=quick3.onclick=()=>audio.paused?listen():audio.pause()
-audio.ontimeupdate=()=>seek3.value=audio.duration?100*audio.currentTime/audio.duration:0
+audio.ontimeupdate=timecode
 seek3.oninput=()=>{if(audio.duration)audio.currentTime=audio.duration*seek3.value/100}
 prev.onclick=()=>track(idx-1);next.onclick=audio.onended=()=>track(idx+1);shuffle3.onclick=()=>track(idx+1+Math.floor(Math.random()*(songs.length-1)))
-function fill(){results.replaceChildren();songs.forEach(([n,a],i)=>{if(!(n+' '+a).toLowerCase().includes(find3.value.toLowerCase()))return;let b=document.createElement('button');b.textContent=n+' · '+a;b.onclick=()=>{track(i);library.hidden=true};results.append(b)})}
+function fill(){results.replaceChildren();songs.forEach(([n,a],i)=>{if(!(n+' '+a).toLowerCase().includes(find3.value.toLowerCase()))return;let b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+'   '+n+' · '+a;b.setAttribute('aria-current',i===idx);b.onclick=()=>{track(i);library.hidden=true};results.append(b)});if(!results.childElementCount)results.textContent='No matches. Try another artist.'}
 browse3.onclick=()=>{library.hidden=!library.hidden;if(!library.hidden){fill();find3.focus();player.scrollTop=player.scrollHeight}};find3.oninput=fill
-function panels(which){player.hidden=which!=='player';}
+function panels(which){
+ player.hidden=which!=='player'
+ if(player.hidden)library.hidden=true
+ if(!player.hidden&&document.getElementById('computer').hidden)narrate(['I picked out a few favourites. Tap the list to search all '+songs.length+' previews.'])
+}
 open3.onclick=()=>panels('player');close3.onclick=()=>panels()
 let zoom=1,angle=0,pitch=0,angleNow=0,pitchNow=0,lens=1,focus3=new V(),target3=new V(),spin=1,evening=false,stamp=0,down3=null
 function resetView(){focusName="";inspectMode(false);goLink.hidden=true;if(mode===1)actor.rotation.y=2.79;chair.rotation.y=2.79;zoom=1;angle=pitch=0;target3.set(0,0,0);tip.textContent='';panels()}
@@ -79,6 +93,7 @@ function follow(t,p){
  balloon.className=dir===1?'west':'east'
  balloon.style.transform='translate('+x0+'px,'+y0+'px)'
  balloon.style.opacity=drag?0:1
+ if(phone&&mode&&y0<.32*h)balloon.style.transform='translate('+x0+'px,'+Math.max(0,.32*h)+'px)'
 }
 const help3={'Books':'From systems to design, I keep the reading pile right by the laptop.','Print':'That little print is a hint. Visit Summit to see the view.',
  'Niranjan':'Hey, he noticed you! Try the laptop or explore the workshop.',
@@ -115,7 +130,11 @@ function inspect(id,obj,e){goLink.hidden=true;
  tick(390)
  if(id==='Headphones'||id==='Speakers'||id==='Portrait monitor'){panels('player');narrate(['This is his coding soundtrack. Search by artist or shuffle a preview.']);return}
  if(id==='Pothos'){vine.rotation.z=.15;narrate(['His desk plant. Look below the leaves for a tiny mountain print.']);return}
- if(id==='Print'){go(2);return}if(id==='Books'){goLink.textContent='Read about me ↓';goLink.href='#about';goLink.hidden=false}if(id==='Niranjan'){hello=stamp+2.65;vy=.21}
+ if(id==='Print'){go(2);return}if(id==='Books'){goLink.textContent='Read about me ↓';goLink.href='#about';goLink.hidden=false}if(id==='Niranjan'){
+ hello=stamp+2.65;vy=.21
+ narrate([['That’s his M2 Air. Tap it to see what he’s building.','He’s working on Orma, a voice app for remembering clinic visits.'],['Caught him mid-build. Tap the coffee cup for a break.'],['He climbs for the quiet. Tap the trail marker to see the real view.']][mode])
+ return
+ }
  if(id==='Desk lamp'||id==='Window'){warm.visible=!warm.visible;bulb.material.emissiveIntensity=warm.visible?1:0;sun3.intensity=warm.visible?1.14:.28}
  if(id==='RTX 5060'){spin=spin===1?5:1;moveTo(id,2.81,.98,-.18,2.45,-.21)}
  if(id==="Chair"){chair.rotation.y+=.91;actor.rotation.y=chair.rotation.y}
@@ -145,6 +164,6 @@ el.onpointermove=e=>{if(down3&&focusName&&!activeScreen){target3.x=clamp(down3[4
 el.onpointerleave=()=>tip.textContent=''
 el.onpointerup=e=>{if(down3&&Math.hypot(e.clientX-down3[0],e.clientY-down3[1])<6){let item=pick(e);if(item)inspect(item.userData.id,item,e);else if(mode===2&&Math.abs(e.clientX/innerWidth-.36)<.16&&Math.abs((e.clientY-home.getBoundingClientRect().top)/home.clientHeight-.594)<.16)inspect('Sunrise');else panels()}down3=null}
 el.onpointercancel=()=>down3=null
-addEventListener('keydown',e=>{if(e.key==='Escape')resetView()})
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!player.hidden)panels();else resetView()}})
 change()
 requestAnimationFrame(frame)
