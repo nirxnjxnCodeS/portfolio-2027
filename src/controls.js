@@ -25,9 +25,12 @@ minus3.onclick=()=>zoom=Math.max(.7,zoom-.27);plus3.onclick=()=>zoom=Math.min(2.
 function change(){sipAt=-99;collisionAt=-99;
  resetView();loft.visible=mode===1;day.visible=mode===0;ridge.visible=mode===2;distant.visible=false
  laptop.visible=mode===0;hoodie.visible=mode!==0;pack3.visible=mode===2
- uniform.forEach(o=>o.material.color.set([cream,0x443d50,0x264857][mode]))
- limbs.forEach(o=>o.sleeve.material.color.set([hide,0x443d50,0x264857][mode]))
- actor.position.set(mode===1?-.33:0,mode===1?-.15:0,mode===1?1.11:0);actor.rotation.y=[.28,2.79,-.69][mode];actor.scale.setScalar(mode===1?1.07:1)
+ const fabric=[cream,0x352c30,0x293643][mode]
+ uniform.forEach(o=>o.material.color.set(fabric))
+ outerwear.forEach(o=>{o.visible=mode!==0;if(o.geometry.type==='LatheGeometry')o.material.color.set(fabric)})
+ limbs.forEach(o=>o.upperArm.visible=!mode)
+ limbs.forEach(o=>o.sleeve.material.color.set(mode?fabric:hide))
+ actor.position.set(mode===1?-.33:0,mode===1?-.15:0,mode===1?1.11:0);actor.rotation.y=[.28,2.79,-.49][mode];actor.scale.setScalar(mode===1?1.07:1)
  sun3.intensity=[2.4,1.14,2.08][mode];edge3.intensity=mode?4:2;hello=stamp+1.85
  hello=mode===1?0:stamp+1.6;home.classList.remove("dusk");evening=false;lastScene=-1
 }

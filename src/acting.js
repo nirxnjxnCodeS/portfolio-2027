@@ -32,10 +32,15 @@ function animateDetails(t,d){
  const watching=mode===1?0:clamp((drag?1:.32+.33*Math.sin(t*.72))*(1-sleepy),0,1)
  face.rotation.y+=watching*clamp(dx*1.5,-.59,.59)
  face.rotation.x=-watching*clamp(dy*1.1,-.22,.31)-.24*react-.12*sip+.31*sleepy
- face.rotation.z+=.21*react;spine.rotation.x+=.23*sleepy-.21*lift-.14*react
+ face.rotation.z+=.21*react
+ const grin=range*.65+react*.35+.28*watching
+ jaw.scale.x=1+.093*grin
+ jaw.position.y+=.013*grin
+ brows[1].position.y+=.032*grin
+ neck.rotation.x-=.105*grin;spine.rotation.x+=.23*sleepy-.21*lift-.14*react
  chest.rotation.z=.049*glasses+.03*Math.sin(t*1.9)
  for(let i=0;i<2;i++){
- blink[i].scale.y*=1-sleepy*.95-react*.68
+ blink[i].scale.y*=1-sleepy*.95-react*.68-.09*grin
  pupils[i].position.y=clamp(dy*.055,-.012,.017)*watching
  brows[i].position.y+=.044*react
  }

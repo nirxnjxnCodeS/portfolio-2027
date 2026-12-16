@@ -1,5 +1,5 @@
 const world=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.01,130),stage3=group(world),actor=group(stage3),loft=group(stage3),ridge=group(stage3),day=group(stage3)
-const V=T.Vector3,PI=Math.PI,clamp=T.MathUtils.clamp,ink=0x191a21,cream=0xffebc8,hide=0xad542a,hair=0x25171a,gun=0x373844,brass=0xd99a55
+const V=T.Vector3,PI=Math.PI,clamp=T.MathUtils.clamp,ink=0x191a21,cream=0xffebc8,hide=0xc27646,hair=0x25171a,gun=0x373844,brass=0xd99a55
 function joint(parent,name,x,y,z){let o=new T.Bone();o.name=name;o.position.set(x,y,z);parent.add(o);return o}
 function line3(g,col,pts,rad=.01){let o=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(a=>new V(...a))),16,rad,7),new T.MeshStandardMaterial({color:col}));g.add(o);return o}
 function ring(g,col,x,y,z,radius,width){return m(g,col,x,y,z,1,1,1,new T.TorusGeometry(radius,width,8,42))}
@@ -14,12 +14,12 @@ for(let i=0;i<geo.attributes.position.count;i++){let y=geo.attributes.position.g
 geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(ids,4));geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4))
 const torso=new T.SkinnedMesh(geo,bodyShape.material);actor.add(torso)
 m(neck,hide,0,-.03,0,.156,.258,.16)
-let blink=[],brows=[],limbs=[],uniform=[torso],pupils=[]
+let outerwear=[],blink=[],brows=[],limbs=[],uniform=[torso],pupils=[]
 for(let k of [-1,1]){
  m(face,hide,k*.46,-.08,0,.105,.135,.076)
  m(face,0x84381f,k*.497,-.09,.055,.043,.067,.022)
  let e=joint(face,'Eye'+k,k*.189,-.017,.397);e.rotation.y=k*.25;blink.push(e)
- m(e,0xffebd5,0,0,0,.108,.083,.058)
+ m(e,0xffebd5,0,0,0,.115,.088,.058)
  let iris=group(e);pupils.push(iris);m(iris,0x301910,0,0,.036,.069,.078,.035)
  m(iris,0x100d12,0,.004,.051,.05,.063,.024);glow(m(iris,white,.022,.035,.076,.015,.016,.007))
  let brow=joint(face,'Brow'+k,k*.19,.139,.414);brows.push(brow)
@@ -28,9 +28,15 @@ for(let k of [-1,1]){
  let glass=m(lens,0xb4defb,0,0,0,.165,.129,.008);glass.material.transparent=true;glass.material.opacity=.09
  line3(face,brass,[[.35*k,0,.47],[.48*k,.02,.25],[.49*k,.02,.02]],.009)
  let collar=uniform[uniform.push(m(chest,cream,k*.115,.168,.174,.093,.152,.039))-1];collar.rotation.z=k*.57
- let shoulder=joint(chest,'Shoulder'+k,k*.387,.012,0),elbow=joint(shoulder,'Elbow'+k,0,-.418,0),hand=joint(elbow,'Wrist'+k,0,-.39,0)
+ if(k===1)for(let j=0;j<2;j++){
+ let stud=m(chest,0xae7540,0,.03-j*.092,.297,.019,.019,.012)
+}
+let shoulder=joint(chest,'Shoulder'+k,k*.387,.012,0),elbow=joint(shoulder,'Elbow'+k,0,-.418,0),hand=joint(elbow,'Wrist'+k,0,-.39,0)
  uniform.push(m(shoulder,cream,0,-.094,0,.147,.235,.151))
- m(shoulder,hide,0,-.31,0,.11,.204,.108)
+ let upperArm=m(shoulder,hide,0,-.31,0,.11,.204,.108)
+ outerwear.push(profile(shoulder,ink,[[-.51,.04],[-.46,.127],[-.408,.148],[-.37,.161],[-.333,.134],[-.295,.168],[-.17,.161],[-.02,.144],[.077,.05]]))
+ outerwear.push(profile(elbow,ink,[[-.344,.09],[-.289,.114],[-.264,.143],[-.22,.121],[-.181,.151],[-.09,.15],[0,.156],[.077,.079]]))
+ outerwear.push(line3(chest,0xc38957,[[k*.102,.221,.18],[k*.137,.114,.282],[k*.125,-.101,.313]],.012))
  let sleeve=m(elbow,hide,0,-.17,0,.101,.246,.1)
  m(hand,hide,0,-.05,0,.097,.104,.062)
  let digits=[]
@@ -45,7 +51,7 @@ for(let k of [-1,1]){
  m(shoe,cream,0,-.039,.068,.161,.148,.294);m(shoe,0xb9753d,0,-.126,.08,.168,.073,.296)
  for(let j=0;j<3;j++)box(shoe,white,0,.088-j*.018,.136+j*.047,.166,.015,.024)
  line3(shoe,ink,[[k*.151,-.035,-.02],[k*.16,-.065,.098],[k*.122,.008,.235]],.014)
- limbs.push({digits,k,shoulder,elbow,hand,thigh,knee,shoe,sleeve})
+ limbs.push({upperArm,digits,k,shoulder,elbow,hand,thigh,knee,shoe,sleeve})
 }
 line3(face,brass,[[-.044,-.024,.524],[0,0,.53],[.044,-.024,.524]],.008)
 let jaw=joint(face,'Jaw',0,-.237,.382)
@@ -58,14 +64,14 @@ box(lid,0x767680,0,.305,0,1.04,.61,.031)
 line3(lid,orange,[[-.115,.282,.022],[-.032,.365,.022],[.016,.318,.022],[.052,.35,.022],[.116,.282,.022]],.014)
 let hello=0
 function pose(t){
- let nod=Math.sin(t*1.8),typing=mode!==2&&Math.sin(t*.93)>.08,wave=clamp(hello-t,0,1),look=clamp(px/W,-1,1)
+ let nod=Math.sin(t*1.8),typing=mode!==2&&Math.sin(t*.93)>.08,wave=clamp(Math.min(hello-t,(t-hello+2.65)*2.5),0,1),look=clamp(px/W,-1,1)
  spine.rotation.x=.07+.024*nod+(typing?.071:0);chest.rotation.y=.083*Math.sin(t*.65)
- neck.rotation.x=(typing?.035:-.17)+.03*nod;face.rotation.y=.26*look+.18*Math.sin(t*.81)+(mode===1?-.23:-.09)
+ neck.rotation.x=(typing?.035:-.17)+.03*nod;face.rotation.y=.19*look+.14*Math.sin(t*.81)+(mode===2?.38:-.08)
  face.rotation.z=.046*Math.sin(t*1.2);jaw.position.y=-.237+.008*nod
  blink.forEach((e,i)=>{e.scale.y=Math.min(1,.045+Math.abs(Math.sin(t*1.03+.6))*19);pupils[i].position.x=.019*look;brows[i].position.y=.139+.018*nod+wave*.043})
  for(let {k,shoulder,elbow,hand,thigh,knee,shoe} of limbs){
- if(mode===2){shoulder.rotation.set(-.45,0,k*.124);elbow.rotation.set(-.85,-k*.39,0);hand.rotation.x=.53;thigh.rotation.x=-1.55;knee.rotation.x=1.57;continue}
- if(mode===1){let stroke=.08*Math.sin(t*12+k);neck.rotation.x=.03+.045*nod;face.rotation.y=.15+.07*nod-1.2*wave;chest.rotation.y=.055*nod-.57*wave;spine.rotation.x=.091;thigh.rotation.x=-1.52;knee.rotation.x=1.55;shoe.rotation.x=0;shoulder.rotation.set(-.44+stroke*.3,0,k*.02);elbow.rotation.set(-1.41+stroke,-k*.38,0);hand.rotation.x=.39;continue}
+ if(mode===2){shoulder.rotation.set(-1.08,0,k*.23);elbow.rotation.set(-.76,-k*.58,0);hand.rotation.x=.53;thigh.rotation.x=-2.03;knee.rotation.x=2.31;shoe.rotation.x=-.23;thigh.rotation.z=k*.14;continue}
+ if(mode===1){let stroke=.08*Math.sin(t*12+k);neck.rotation.x=.03+.045*nod;face.rotation.y=.15+.07*nod-1.2*wave;chest.rotation.y=.055*nod-.57*wave;spine.rotation.x=.091;thigh.rotation.z=0;thigh.rotation.x=-1.52;knee.rotation.x=1.55;shoe.rotation.x=0;shoulder.rotation.set(-.44+stroke*.3,0,k*.02);elbow.rotation.set(-1.41+stroke,-k*.38,0);hand.rotation.x=.39;continue}
  let hi=k>0?wave:0,stroke=typing?.078*Math.sin(t*13+k):0
  shoulder.rotation.set(-.32-hi*.63,0,k*(.14+hi*1.99));elbow.rotation.set(-1.56+stroke+hi*.55,-k*.35,hi*Math.sin(t*8)*.47)
  hand.rotation.x=.28+stroke;thigh.rotation.x=-1.53;thigh.rotation.z=.079*k

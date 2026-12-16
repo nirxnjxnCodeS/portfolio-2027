@@ -15,7 +15,21 @@ for(let [name,[shade3,verts,indices]] of Object.entries(sculptData)){
  }
  else face.add(piece)
 }
-face.scale.set(.89,.93,.91)
+face.scale.set(.99,.965,.975)
+const portrait=face.children.find(o=>o.isMesh&&o.geometry.attributes.position.count>10000)
+if(portrait){
+ const a=portrait.geometry.attributes.position,colors=[]
+ for(let i=0;i<a.count;i++){
+  const x=Math.abs(a.getX(i)),y=a.getY(i),z=a.getZ(i)
+  const stubble=clamp((-y-.29+.16*x)*6,0,1)*(.19+.09*Math.sin(i*413))
+  const blush=Math.exp(-(((x-.261)/.12)**2+((y+.135)/.085)**2))*clamp(z*4,0,1)
+  const light=1-stubble-.23*clamp((y-.12)*6,0,1)
+  colors.push(light,light-.24*blush,light-.15*blush)
+ }
+ portrait.geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ portrait.material.vertexColors=true
+}
+
 let knit=paint(128,128,q=>{q.fillStyle='#ffffff';q.fillRect(0,0,128,128);for(let i=0;i<128;i+=8)for(let j=0;j<128;j+=8){q.strokeStyle='#dfdbd8';q.lineWidth=2;q.beginPath();q.moveTo(i,j);q.lineTo(i+4,j+6);q.lineTo(i+8,j);q.stroke()}})
 knit.wrapS=knit.wrapT=T.RepeatWrapping;knit.repeat.set(6,3)
 uniform.forEach(o=>{o.material.map=knit;o.material.bumpMap=knit;o.material.bumpScale=.004})
